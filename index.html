@@ -37,6 +37,11 @@ dialog h3{font-size:1.6rem;margin-bottom:12px}
 form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .trust,.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}.trust span{border:1px solid #4a3f28;border-radius:10px;padding:8px 14px;color:#e9d09a}.card img{cursor:pointer}
 footer{text-align:center;color:#777;padding:24px 24px 90px}
+.promo{display:block}.promo s{color:#999;font-size:.95rem}.promo em{background:#e02d2d;color:#fff;border-radius:20px;padding:2px 8px;font-style:normal;margin-inline-start:6px}
+.promo strong{display:block;color:#ff5a4f;font-size:1.6rem}
+.card:has(.promo){outline:2px solid #e02d2d;outline-offset:-2px}
+.card:has(.promo)::before{content:"🔥 PROMO";position:absolute;top:38px;left:50%;transform:translateX(-50%);z-index:2;background:#e02d2d;color:#fff;font-weight:700;padding:5px 14px;border-radius:30px;white-space:nowrap;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.12)}}
 </style>
 </head>
 <body>
@@ -52,7 +57,7 @@ footer{text-align:center;color:#777;padding:24px 24px 90px}
    Exemple : {"Snapback Noire Or":2700, "Trucker Beige":2000} */
 const PROMO={};
 const price=p=>PROMO[p[1]]>0&&PROMO[p[1]]<p[4]?PROMO[p[1]]:p[4];
-const tagP=p=>price(p)<p[4]?`<s style="color:#888">${p[4]} DA</s> <b style="color:#ff6b66">-${Math.round(100-price(p)*100/p[4])}%</b> ${price(p)} DA`:`${p[4]} DA`;
+const tagP=p=>price(p)<p[4]?`<span class="promo"><s>${p[4]} DA</s> <em>-${Math.round(100-price(p)*100/p[4])}%</em><strong>${price(p)} DA</strong></span>`:`${p[4]} DA`;
 const T={
 t1:["📦 Retrait au bureau Yalidine","📦 Yalidine desk pickup","📦 الاستلام من مكتب ياليدين"],t2:["💵 Paiement à la réception","💵 Pay on pickup","💵 الدفع عند الاستلام"],t3:["💎 Qualité premium","💎 Premium quality","💎 جودة عالية"],
 so0:["Recommandés","Recommended","موصى به"],so1:["Prix croissant","Price: low to high","السعر تصاعدياً"],so2:["Prix décroissant","Price: high to low","السعر تنازلياً"],find:["Rechercher…","Search…","ابحث…"],
