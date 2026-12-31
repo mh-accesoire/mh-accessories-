@@ -48,6 +48,11 @@ footer{text-align:center;color:#777;padding:24px 24px 90px}
 <footer>© 2026 M & H <span id="dot">•</span></footer>
 <dialog id="box"></dialog>
 <script>
+/* PROMOTIONS : "nom du produit en français": nouveau prix, séparés par des virgules.
+   Exemple : {"Snapback Noire Or":2700, "Trucker Beige":2000} */
+const PROMO={};
+const price=p=>PROMO[p[1]]>0&&PROMO[p[1]]<p[4]?PROMO[p[1]]:p[4];
+const tagP=p=>price(p)<p[4]?`<s style="color:#888">${p[4]} DA</s> <b style="color:#ff6b66">-${Math.round(100-price(p)*100/p[4])}%</b> ${price(p)} DA`:`${p[4]} DA`;
 const T={
 t1:["📦 Retrait au bureau Yalidine","📦 Yalidine desk pickup","📦 الاستلام من مكتب ياليدين"],t2:["💵 Paiement à la réception","💵 Pay on pickup","💵 الدفع عند الاستلام"],t3:["💎 Qualité premium","💎 Premium quality","💎 جودة عالية"],
 so0:["Recommandés","Recommended","موصى به"],so1:["Prix croissant","Price: low to high","السعر تصاعدياً"],so2:["Prix décroissant","Price: high to low","السعر تنازلياً"],find:["Rechercher…","Search…","ابحث…"],
@@ -76,15 +81,15 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 P=load('mh4p',P);let O=load('mh3o',[]),C={},L=0,cat='all';
 const t=k=>T[k][L],da=n=>n+' DA',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const count=()=>Object.values(C).reduce((a,b)=>a+b,0),sub=()=>Object.entries(C).reduce((a,[i,q])=>a+P[i][4]*q,0);
+const count=()=>Object.values(C).reduce((a,b)=>a+b,0),sub=()=>Object.entries(C).reduce((a,[i,q])=>a+price(P[i])*q,0);
 const img=p=>esc(/^(http|data:)/.test(p[6])?p[6]:U+p[6]+Q);
 function setLang(n){L=n;q.placeholder=T.find[n];document.documentElement.dir=n==2?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));draw()}
 function draw(){
 pills.innerHTML=['all','c','s'].map(c=>`<button class="${c==cat?'gold':''}" onclick="cat='${c}';draw()">${t(c)}</button>`).join('');
-let l=P.map((p,i)=>[p,i]).filter(([p])=>(cat=='all'||p[0]==cat)&&p[L+1].toLowerCase().includes(q.value.toLowerCase()));if(+so.value)l.sort((a,b)=>(a[0][4]-b[0][4])*so.value);
-grid.innerHTML=l.map(([p,i])=>`<article class="card ${p[5]?'':'out'}"><img src="${img(p)}" alt="" onclick="detail(${i})">${p[5]?'':`<b class="tag">${t('out')}</b>`}<div><h3>${esc(p[L+1])}</h3><small>${t(p[0])}</small><span class="price">${da(p[4])}</span><button onclick="add(${i},1)" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button></div></article>`).join('');
+let l=P.map((p,i)=>[p,i]).filter(([p])=>(cat=='all'||p[0]==cat)&&p[L+1].toLowerCase().includes(q.value.toLowerCase()));if(+so.value)l.sort((a,b)=>(price(a[0])-price(b[0]))*so.value);
+grid.innerHTML=l.map(([p,i])=>`<article class="card ${p[5]?'':'out'}"><img src="${img(p)}" alt="" onclick="detail(${i})">${p[5]?'':`<b class="tag">${t('out')}</b>`}<div><h3>${esc(p[L+1])}</h3><small>${t(p[0])}</small><span class="price">${tagP(p)}</span><button onclick="add(${i},1)" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button></div></article>`).join('');
 cartBtn.textContent=`${t('cart')} (${count()})`}
-function detail(i){const p=P[i];open_(`<img src="${img(p)}" alt="" style="width:100%;max-height:45vh;object-fit:cover;border-radius:12px"><h3>${esc(p[L+1])}</h3><p>${esc((p[7]||[])[L]||'')}</p><p class="price">${da(p[4])}</p><button class="gold" onclick="add(${i},1);box.close()" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button>`)}
+function detail(i){const p=P[i];open_(`<img src="${img(p)}" alt="" style="width:100%;max-height:45vh;object-fit:cover;border-radius:12px"><h3>${esc(p[L+1])}</h3><p>${esc((p[7]||[])[L]||'')}</p><p class="price">${tagP(p)}</p><button class="gold" onclick="add(${i},1);box.close()" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button>`)}
 function add(i,n){const q=(C[i]||0)+n;if(q>P[i][5])return;q>0?C[i]=q:delete C[i];draw();if(box.open)showCart()}
 function open_(h){box.innerHTML=h+`<br><button onclick="box.close()">${t('close')}</button>`;if(!box.open)box.showModal()}
 function showCart(){
