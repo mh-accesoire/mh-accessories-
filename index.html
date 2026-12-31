@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M & H — Casquettes & Sacoches</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b0d;color:#f6f3ea;font:15px/1.6 Montserrat,Tahoma,sans-serif}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.1}
+header{position:sticky;top:0;z-index:5;background:#0b0b0d;border-bottom:1px solid #4a3f28;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+header h1{letter-spacing:5px}
+button,input,select{font:inherit;color:inherit;background:#1a1a20;border:1px solid #6b5a35;border-radius:30px;padding:8px 13px}
+button{cursor:pointer}button:active{transform:scale(.94)}button:disabled{opacity:.45}
+.gold{background:linear-gradient(135deg,#e9d09a,#a8833a);color:#0b0b0d;font-weight:700;border:0}
+.hero{text-align:center;padding:60px 16px;background:radial-gradient(circle at 50% 0,#d4b26a33,transparent 65%)}
+.hero h2{font-size:clamp(2.6rem,9vw,5rem);background:linear-gradient(100deg,#a8833a 20%,#fff0c2 45%,#a8833a 70%);background-size:220%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s 5s linear infinite}
+@keyframes s{to{background-position:-220%}}
+.hero p{color:#a0a0ab;margin:14px 0 22px}
+.ribbon{background:#d4b26a;color:#0b0b0d;padding:9px;text-align:center;font-weight:700}
+main{max-width:1200px;margin:auto;padding:24px 12px 100px}
+#pills{display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#1a1a20;border-radius:100px 100px 14px 14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#222}
+.card div{padding:10px;text-align:center;display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between}
+.card h3{font-size:1.1rem}.card small{color:#a0a0ab}
+.price{color:#e9d09a;font-weight:700}
+.out img{filter:grayscale(1) brightness(.5)}
+.out b.tag{position:absolute;top:40%;left:50%;transform:translateX(-50%);background:#b52b27;padding:5px 12px;border-radius:6px;white-space:nowrap}
+#cartBtn{position:fixed;bottom:16px;inset-inline-end:16px;z-index:6;box-shadow:0 8px 24px #000}
+dialog{margin:auto;width:min(94vw,480px);max-height:90vh;background:#121216;color:inherit;border:1px solid #d4b26a;border-radius:16px;padding:20px}
+dialog::backdrop{background:#000c}
+dialog h3{font-size:1.6rem;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #333}
+form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.trust,.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}.trust span{border:1px solid #4a3f28;border-radius:10px;padding:8px 14px;color:#e9d09a}.card img{cursor:pointer}
+footer{text-align:center;color:#777;padding:24px 24px 90px}
+</style>
+</head>
+<body>
+<header><h1 id="logo"><svg viewBox="30 10 180 240" width="30" style="vertical-align:middle"><path d="M120 14L210 44V140C210 190 168 228 120 246C72 228 30 190 30 140V44Z" fill="none" stroke="#d4b26a" stroke-width="9"/><text x="120" y="152" text-anchor="middle" fill="#d4b26a" font-size="70">MH</text></svg> M & H</h1><div><button onclick="setLang(0)">FR</button> <button onclick="setLang(1)">EN</button> <button onclick="setLang(2)">ع</button></div></header>
+<section class="hero"><h2 data-t="title"></h2><p data-t="sub"></p><button class="gold" data-t="shop" onclick="pills.scrollIntoView({behavior:'smooth'})"></button></section>
+<div class="ribbon" data-t="ribbon"></div>
+<main><div class="trust"><span data-t="t1"></span><span data-t="t2"></span><span data-t="t3"></span></div><div id="pills"></div><div class="tools"><input id="q" oninput="draw()"><select id="so" onchange="draw()"><option value="0" data-t="so0"></option><option value="1" data-t="so1"></option><option value="-1" data-t="so2"></option></select></div><div id="grid"></div></main>
+<button id="cartBtn" class="gold" onclick="showCart()"></button>
+<footer>© 2026 M & H <span id="dot">•</span></footer>
+<dialog id="box"></dialog>
+<script>
+const T={
+t1:["📦 Retrait au bureau Yalidine","📦 Yalidine desk pickup","📦 الاستلام من مكتب ياليدين"],t2:["💵 Paiement à la réception","💵 Pay on pickup","💵 الدفع عند الاستلام"],t3:["💎 Qualité premium","💎 Premium quality","💎 جودة عالية"],
+so0:["Recommandés","Recommended","موصى به"],so1:["Prix croissant","Price: low to high","السعر تصاعدياً"],so2:["Prix décroissant","Price: high to low","السعر تنازلياً"],find:["Rechercher…","Search…","ابحث…"],
+title:["Casquettes & Sacoches","Caps & Bags","قبعات وحقائب"],
+sub:["L’élégance masculine","Men’s elegance","أناقة رجالية"],
+shop:["Voir la collection","See the collection","اكتشف المجموعة"],
+ribbon:["Bureau Yalidine • Paiement à la réception","Yalidine desk • Pay on pickup","مكتب ياليدين • الدفع عند الاستلام"],
+all:["Tous","All","الكل"],c:["Casquettes","Caps","قبعات"],s:["Sacoches","Bags","حقائب"],
+add:["Ajouter","Add","أضف"],out:["Rupture de stock","Out of stock","نفد من المخزون"],
+cart:["Panier","Cart","السلة"],empty:["Panier vide","Your cart is empty","سلتك فارغة"],
+name:["Nom et prénom","Full name","الاسم الكامل"],phone:["Téléphone (05/06/07…)","Phone (05/06/07…)","الهاتف (05/06/07)"],
+wil:["Wilaya","Wilaya","الولاية"],ship:["Livraison","Delivery","التوصيل"],total:["Total","Total","الإجمالي"],
+ok:["Confirmer","Confirm","تأكيد"],close:["Fermer","Close","إغلاق"],done:["Commande enregistrée","Order saved","تم تسجيل الطلب"]};
+const U='https://images.unsplash.com/photo-',Q='?auto=format&fit=crop&w=600&q=75';
+let P=[
+['c','Snapback Noire Or','Black Gold Snapback','سناباك أسود ذهبي',3200,14,'1588850561407-ed78c282e89b',['Coton premium, broderie dorée','Premium cotton, gold embroidery','قطن فاخر وتطريز ذهبي']],
+['c','Classique Émeraude','Emerald Classic','كاب زمردي',2800,10,'1521369909029-2afed882baee',['Logo discret, fermeture métal','Discreet logo, metal buckle','شعار هادئ وإغلاق معدني']],
+['c','Trucker Beige','Beige Trucker','تراكير بيج',2600,0,'1534215754734-18e55d13e346',['Filet respirant','Breathable mesh','شبك يسمح بالتهوية']],
+['c','Five Panel Urbaine','Urban Five Panel','كاب خمس لوحات',3000,7,'1576871334910-6f8d4c9c1f85',['Tissu déperlant','Water-repellent fabric','قماش مقاوم للماء']],
+['s','Toile & Cuir Nuit','Night Canvas & Leather','حقيبة قماش وجلد',9800,11,'1553062407-98eeb64c6a62',['Toile noire et cuir, poche frontale','Black canvas and leather, front pocket','قماش أسود وجلد مع جيب أمامي']],
+['s','Compacte Urbaine','Urban Compact','حقيبة مدمجة',8500,0,'1622560480605-d83c853bc5c3',['Noir mat, compartiments malins','Matte black, smart pockets','أسود مطفي مع جيوب ذكية']]];
+const W="Adrar,Chlef,Laghouat,Oum El Bouaghi,Batna,Béjaïa,Biskra,Béchar,Blida,Bouira,Tamanrasset,Tébessa,Tlemcen,Tiaret,Tizi Ouzou,Alger,Djelfa,Jijel,Sétif,Saïda,Skikda,Sidi Bel Abbès,Annaba,Guelma,Constantine,Médéa,Mostaganem,M'Sila,Mascara,Ouargla,Oran,El Bayadh,Illizi,Bordj Bou Arréridj,Boumerdès,El Tarf,Tindouf,Tissemsilt,El Oued,Khenchela,Souk Ahras,Tipaza,Mila,Aïn Defla,Naâma,Aïn Témouchent,Ghardaïa,Relizane,Timimoun,Bordj Badji Mokhtar,Ouled Djellal,Béni Abbès,In Salah,In Guezzam,Touggourt,Djanet,El M'Ghair,El Menia,Ténès,Aflou,Messaad,Ksar El Boukhari,Sougueur,Maghnia,Barika,Aïn Beïda,Bir El Ater,El Kala,El Abiodh Sidi Cheikh".split(',');
+const D={};
+[[450,'9,16'],[550,'2,6,10,15,26,35,42,44,59,62'],[650,'4,5,13,14,18,19,21,22,23,24,25,27,28,29,31,34,43,48,63,64,65,66'],[750,'17,20,36,38,40,41,46,61,68'],[950,'3,7,12,30,39,47,51,55,57,58,60,67'],[1450,'1,8,11,32,33,37,45,49,53,56,69']].forEach(([p,l])=>l.split(',').forEach(c=>D[c]=p));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+P=load('mh4p',P);let O=load('mh3o',[]),C={},L=0,cat='all';
+const t=k=>T[k][L],da=n=>n+' DA',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const count=()=>Object.values(C).reduce((a,b)=>a+b,0),sub=()=>Object.entries(C).reduce((a,[i,q])=>a+P[i][4]*q,0);
+const img=p=>esc(/^(http|data:)/.test(p[6])?p[6]:U+p[6]+Q);
+function setLang(n){L=n;q.placeholder=T.find[n];document.documentElement.dir=n==2?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));draw()}
+function draw(){
+pills.innerHTML=['all','c','s'].map(c=>`<button class="${c==cat?'gold':''}" onclick="cat='${c}';draw()">${t(c)}</button>`).join('');
+let l=P.map((p,i)=>[p,i]).filter(([p])=>(cat=='all'||p[0]==cat)&&p[L+1].toLowerCase().includes(q.value.toLowerCase()));if(+so.value)l.sort((a,b)=>(a[0][4]-b[0][4])*so.value);
+grid.innerHTML=l.map(([p,i])=>`<article class="card ${p[5]?'':'out'}"><img src="${img(p)}" alt="" onclick="detail(${i})">${p[5]?'':`<b class="tag">${t('out')}</b>`}<div><h3>${esc(p[L+1])}</h3><small>${t(p[0])}</small><span class="price">${da(p[4])}</span><button onclick="add(${i},1)" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button></div></article>`).join('');
+cartBtn.textContent=`${t('cart')} (${count()})`}
+function detail(i){const p=P[i];open_(`<img src="${img(p)}" alt="" style="width:100%;max-height:45vh;object-fit:cover;border-radius:12px"><h3>${esc(p[L+1])}</h3><p>${esc((p[7]||[])[L]||'')}</p><p class="price">${da(p[4])}</p><button class="gold" onclick="add(${i},1);box.close()" ${p[5]?'':'disabled'}>${p[5]?t('add'):t('out')}</button>`)}
+function add(i,n){const q=(C[i]||0)+n;if(q>P[i][5])return;q>0?C[i]=q:delete C[i];draw();if(box.open)showCart()}
+function open_(h){box.innerHTML=h+`<br><button onclick="box.close()">${t('close')}</button>`;if(!box.open)box.showModal()}
+function showCart(){
+if(!count())return open_(`<h3>${t('empty')}</h3>`);
+open_(`<h3>${t('cart')}</h3>${Object.entries(C).map(([i,q])=>`<div class="row"><span>${esc(P[i][L+1])}</span><span><button onclick="add(${i},-1)">−</button> ${q} <button onclick="add(${i},1)">+</button></span></div>`).join('')}
+<form onsubmit="order(event)"><input name="n" required placeholder="${t('name')}"><input name="p" type="tel" required pattern="0[567][0-9]{8}" placeholder="${t('phone')}">
+<select name="w" required onchange="tot(this.value)"><option value="">${t('wil')}</option>${W.map((w,i)=>D[i+1]?`<option value="${i+1}">${i+1} - ${w}</option>`:'').join('')}</select>
+<div id="sum"></div><button class="gold">${t('ok')}</button></form>`);tot('')}
+function tot(w){const f=D[w]||0;sum.innerHTML=`<div class="row"><span>${t('ship')}</span><span>${f?da(f):'—'}</span></div><div class="row price"><span>${t('total')}</span><span>${da(sub()+f)}</span></div>`}
+function order(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),total=sub()+D[f.w];
+O.unshift({...f,total,items:Object.entries(C).map(([i,q])=>P[i][1]+' × '+q).join(', ')});
+for(const i in C)P[i][5]-=C[i];save('mh4p',P);save('mh3o',O);C={};draw();open_(`<h3>✓ ${t('done')}</h3><p>${da(total)}</p>`)}
+function admin(){if(prompt('PIN')!='2026')return;adminView()}
+function adminView(){open_(`<h3>Admin</h3>${P.map((p,i)=>`<div class="row"><span>${esc(p[1])}</span><span><input type="number" min="0" value="${p[4]}" style="width:90px" onchange="set(${i},4,this.value)"> <input type="number" min="0" value="${p[5]}" style="width:70px" onchange="set(${i},5,this.value)"> <button onclick="delP(${i})">✕</button></span></div>`).join('')}<form onsubmit="newP(event)"><b>Ajouter un produit</b><input name="n" required placeholder="Nom"><select name="c"><option value="c">Casquette</option><option value="s">Sacoche</option></select><input name="pr" type="number" min="0" required placeholder="Prix DA"><input name="st" type="number" min="0" required placeholder="Stock"><label>📷 Photo<input name="im" type="file" accept="image/*" required style="width:100%"></label><button class="gold">Ajouter</button></form><h3>Commandes (${O.length})</h3>${O.map((o,k)=>`<div class="row"><span>${esc(o.n)} · ${esc(o.p)}<br>${W[o.w-1]}<br>${esc(o.items)}</span><span><b>${da(o.total)}</b><br><select onchange="O[${k}].s=this.value;save('mh3o',O)">${['En attente','Confirmée','Expédiée','Livrée','Annulée'].map(x=>`<option ${o.s==x?'selected':''}>${x}</option>`).join('')}</select></span></div>`).join('')}`)}
+function set(i,k,v){P[i][k]=Math.max(0,+v||0);save('mh4p',P);C={};draw()}
+function delP(i){P.splice(i,1);save('mh4p',P);C={};draw();adminView()}
+function newP(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),m=new Image(),u=URL.createObjectURL(f.im);
+m.onload=()=>{const k=Math.min(1,600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);
+P.push([f.c,f.n,f.n,f.n,+f.pr,+f.st,c.toDataURL('image/jpeg',.75)]);if(!save('mh4p',P)){P.pop();alert('Mémoire pleine : supprimez un produit.')}draw();adminView()};
+m.onerror=()=>alert('Photo non lisible, choisissez une autre.');m.src=u}
+let taps=0;dot.onclick=()=>{if(++taps>2){taps=0;admin()}};
+setLang(0);
+</script>
+</body>
+</html>
